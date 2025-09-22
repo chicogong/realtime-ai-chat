@@ -1,31 +1,29 @@
-# AI Chat - 极简实现
+# AI 同声传译系统
 
-仅 2 个文件，5 个依赖的 AI 聊天应用模板。
+基于 Next.js、Supabase 认证的 AI 同声传译应用。
 
-## 🚀 极简架构
+## ✨ 特点
+
+- 🎤 **AI 同声传译** - 实时语音识别和翻译
+- 📧 **邮箱登录** - 无密码，发送登录链接
+- 🔒 **安全认证** - Supabase 身份验证
+- 📱 **响应式设计** - 适配所有设备
+- 🚀 **极简实现** - 仅 3 个文件
+
+## 📁 项目结构
 
 ```
-app/
-├── layout.js    # 认证 + 布局 (100行)
-└── page.js      # 首页登录 (70行)
-└── chat/page.js # 聊天演示 (50行)
-.env.local       # 配置
-package.json     # 依赖
+├── app/
+│   ├── layout.js           # 认证 + 布局
+│   ├── page.js            # 首页登录
+│   └── interpreter/page.js # 同声传译界面
+├── .env.local             # 环境配置
+└── package.json           # 依赖配置
 ```
 
-## 📦 5个依赖
+## ⚡ 快速开始
 
-```json
-{
-  "@supabase/supabase-js": "认证",
-  "next": "框架",
-  "openai": "AI",
-  "react": "UI",
-  "react-dom": "渲染"
-}
-```
-
-## ⚡ 1分钟启动
+### 1. 克隆项目
 
 ```bash
 git clone <repo>
@@ -34,127 +32,95 @@ npm install
 npm run dev
 ```
 
-访问 http://localhost:3000
-
-## 🔧 配置环境
+### 2. 配置环境变量
 
 创建 `.env.local`：
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=xxx
-OPENAI_API_KEY=sk-xxx  # 可选，聊天需要
+# Supabase 配置
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-获取方式：
-- [Supabase](https://supabase.com) - 免费注册
-- [OpenAI](https://openai.com) - API 密钥
+获取方式：访问 [supabase.com](https://supabase.com) 免费注册
 
-## 🎯 进入业务开发
+### 3. 启动应用
 
-当前是**演示模式**，聊天界面显示固定对话。
+访问 http://localhost:3000
 
-### 1. 实现真实 AI 聊天
+## 🔧 使用方法
 
-在 `app/chat/page.js` 添加：
+1. **邮箱登录** - 输入邮箱，收取登录链接
+2. **进入传译** - 点击"进入同声传译"
+3. **选择语言** - 设置识别语言和输出语言
+4. **开始翻译** - 点击"开始翻译"开始实时传译
+
+## 🎯 功能说明
+
+### 当前状态
+- ✅ 用户认证系统
+- ✅ 传译界面布局
+- ✅ 语言选择功能
+- 🔄 模拟翻译演示
+
+### 进入生产开发
+
+要实现真实的语音传译功能，需要集成：
+
+1. **语音识别服务**
+   - 腾讯云 ASR
+   - 百度语音识别
+   - 科大讯飞
+   - Azure Speech
+
+2. **翻译服务**
+   - 腾讯翻译君
+   - 百度翻译
+   - Google Translate
+   - Azure Translator
+
+3. **语音合成**
+   - 腾讯云 TTS
+   - 百度语音合成
+   - Azure Speech
+
+### 示例集成代码
 
 ```javascript
-// 1. 安装依赖（已有）
-import OpenAI from 'openai';
+// 语音识别
+const recognition = new webkitSpeechRecognition();
+recognition.lang = 'zh-CN';
+recognition.onresult = (event) => {
+  const text = event.results[0][0].transcript;
+  translateText(text);
+};
 
-// 2. 初始化 OpenAI
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-
-// 3. 创建 API 路由
-// app/api/chat/route.js
-export async function POST(request) {
-  const { messages } = await request.json();
-
-  const completion = await openai.chat.completions.create({
-    model: "gpt-3.5-turbo",
-    messages: messages,
-    stream: true,
+// 调用翻译API
+async function translateText(text) {
+  const response = await fetch('/api/translate', {
+    method: 'POST',
+    body: JSON.stringify({ text, from: 'zh', to: 'en' })
   });
-
-  // 流式响应
-  const stream = new ReadableStream({
-    async start(controller) {
-      for await (const chunk of completion) {
-        const text = chunk.choices[0]?.delta?.content || "";
-        if (text) {
-          controller.enqueue(new TextEncoder().encode(text));
-        }
-      }
-      controller.close();
-    },
-  });
-
-  return new Response(stream, {
-    headers: { "Content-Type": "text/plain" },
-  });
+  const result = await response.json();
+  displayTranslation(result.translation);
 }
 
-// 4. 前端调用
-const response = await fetch('/api/chat', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ messages })
-});
+// 语音合成
+function speakText(text) {
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  speechSynthesis.speak(utterance);
+}
 ```
 
-### 2. 添加数据库
+## 📦 依赖说明
 
-Supabase 自带 PostgreSQL：
-
-```sql
--- 创建消息表
-create table messages (
-  id bigint primary key generated always as identity,
-  user_id uuid references auth.users not null,
-  content text not null,
-  role text not null,
-  created_at timestamp with time zone default now()
-);
-```
-
-```javascript
-// 保存消息
-import { useAuth } from './layout';
-const { user } = useAuth();
-
-await supabase.from('messages').insert({
-  user_id: user.id,
-  content: message,
-  role: 'user'
-});
-
-// 获取历史
-const { data } = await supabase
-  .from('messages')
-  .select('*')
-  .eq('user_id', user.id)
-  .order('created_at');
-```
-
-### 3. 添加功能
-
-基于现有结构扩展：
-
-- **文件上传**: Supabase Storage
-- **实时消息**: Supabase Realtime
-- **用户管理**: Supabase Auth
-- **支付**: Stripe
-- **部署**: Vercel
-
-## 🎯 核心优势
-
-- **极简**: 2个主文件，易于理解
-- **现代**: Next.js 15 + React 19
-- **安全**: Supabase 内置认证
-- **免费**: 50,000 用户免费额度
-- **快速**: 无配置即可开发
+仅 5 个核心依赖：
+- `@supabase/supabase-js` - 认证
+- `next` - 框架
+- `react` - UI
+- `react-dom` - 渲染
+- (语音服务 SDK)
 
 ## 🚀 部署
 
@@ -162,8 +128,16 @@ const { data } = await supabase
 npm run build
 ```
 
-部署到 Vercel/Netlify/Railway，5分钟上线。
+部署到 Vercel/Netlify，5分钟上线。
+
+## 💡 扩展方向
+
+- **多人房间** - 支持多用户同时传译
+- **会议记录** - 保存传译历史
+- **专业术语库** - 定制化翻译
+- **实时字幕** - 视频会议字幕
+- **语音克隆** - 保持说话人音色
 
 ---
 
-**这是最简模板，专注业务逻辑开发，而非框架配置。**
+**极简模板，专注业务开发，快速上线！**

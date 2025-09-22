@@ -16,7 +16,8 @@
       "Bash(lsof:*)",
       "Bash(PORT=3003 npm run dev)",
       "Read(//private/etc/**)",
-      "Bash(rm:*)"
+      "Bash(rm:*)",
+      "Bash(pkill:*)"
     ],
     "deny": [],
     "ask": []
