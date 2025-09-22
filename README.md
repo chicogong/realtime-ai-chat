@@ -1,181 +1,140 @@
 # AI 实时聊天系统
 
-基于 Next.js、Clerk 认证和 OpenAI API 的实时 AI 聊天应用。
+基于 Next.js、Supabase 和 OpenAI 的极简 AI 聊天应用。
 
-## 特点
+## ✨ 特点
 
-- ✅ **实时 AI 对话** - 基于 GPT-3.5 的智能对话
-- ✅ **流式响应** - 实时显示 AI 回复内容
-- ✅ **邮箱认证** - 使用 Clerk 提供安全认证
-- ✅ **受保护路由** - 聊天功能需要登录才能使用
-- ✅ **纯 JavaScript** - 无 TypeScript，易于理解
-- ✅ **响应式设计** - 适配各种设备屏幕
+- 🚀 **极简实现** - 仅 5 个核心依赖
+- 💬 **实时 AI 对话** - GPT 流式响应
+- 📧 **邮箱登录** - 无密码，发送登录链接
+- 🔒 **安全认证** - Supabase 身份验证
+- 📱 **响应式设计** - 适配所有设备
 
-## 文件结构
+## 📁 项目结构
 
 ```
-/app
-  ├── layout.js           # 根布局（ClerkProvider）
-  ├── page.js            # 首页（登录入口）
-  ├── chat/
-  │   └── page.js        # AI 聊天界面（需登录）
-  ├── dashboard/
-  │   └── page.js        # 用户中心（需登录）
-  └── api/
-      ├── chat/
-      │   └── route.js   # AI 聊天 API
-      └── me/
-          └── route.js   # 用户信息 API
-/components/
-  └── ChatInterface.js   # 聊天界面组件
-/middleware.js           # 路由保护中间件
-/next.config.js         # Next.js 配置
-/.env.local             # 环境变量（Clerk + OpenAI 密钥）
+├── app/
+│   ├── layout.js          # 根布局
+│   ├── page.js           # 首页（登录）
+│   ├── chat/page.js      # AI 聊天页面
+│   ├── dashboard/page.js # 用户中心
+│   └── api/chat/route.js # 聊天 API
+├── components/
+│   ├── AuthProvider.js   # 认证上下文
+│   └── ChatInterface.js  # 聊天界面
+├── lib/
+│   └── supabase.js      # Supabase 配置
+└── .env.local           # 环境变量
 ```
 
-## 快速开始
+## ⚡ 快速开始
 
-### 1. 配置 Clerk
-
-1. 访问 [Clerk Dashboard](https://dashboard.clerk.com)
-2. 创建新应用
-3. **认证设置**：只开启 `Email` （选择 Email Code 或 Magic Link）
-4. 获取密钥
-
-### 2. 设置环境变量
-
-更新 `.env.local`：
-
-```env
-# Clerk 认证密钥
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_你的密钥
-CLERK_SECRET_KEY=sk_test_你的密钥
-
-# OpenAI API 密钥
-OPENAI_API_KEY=sk-你的OpenAI密钥
-```
-
-> 📌 **获取 OpenAI API 密钥**：访问 [OpenAI Platform](https://platform.openai.com/api-keys) 创建密钥
-
-### 3. Clerk 控制台配置
-
-⚠️ **重要说明**：
-
-**本地开发无需额外配置！** Clerk 自动支持：
-- `http://localhost:*` （所有端口）
-- `http://127.0.0.1:*` （所有端口）
-
-**生产环境配置**：
-
-在 Clerk Dashboard 的 **Configure → Domains** 中添加您的生产域名（必须是 HTTPS）：
-```
-https://your-domain.com
-https://your-domain.vercel.app
-```
-
-### 4. 启动项目
+### 1. 克隆项目
 
 ```bash
+git clone <your-repo>
+cd realtime-ai-chat
 npm install
+```
+
+### 2. 配置 Supabase
+
+1. 访问 [supabase.com](https://supabase.com)
+2. 创建新项目
+3. 获取 API 密钥
+
+### 3. 配置环境变量
+
+创建 `.env.local`：
+
+```env
+# Supabase 配置
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+
+# OpenAI 配置
+OPENAI_API_KEY=sk-your-openai-key
+```
+
+### 4. 启动应用
+
+```bash
 npm run dev
 ```
 
 访问 http://localhost:3000
 
-## 功能说明
+## 📦 依赖说明
 
-### 首页 (`/`)
-- 未登录：显示邮箱登录按钮
-- 已登录：显示 AI 聊天入口和用户中心链接
+### 核心依赖（5个）
 
-### AI 聊天 (`/chat`)
-- 受保护页面，需要登录才能访问
-- 实时对话界面，支持流式响应
-- 自动保持对话上下文
+```json
+{
+  "@supabase/supabase-js": "^2.57.4",  // 认证 + 数据库
+  "next": "15.5.3",                     // React 框架
+  "openai": "^5.22.0",                  // AI 聊天
+  "react": "19.1.0",                    // UI 库
+  "react-dom": "19.1.0"                 // DOM 渲染
+}
+```
 
-### 用户中心 (`/dashboard`)
-- 受保护页面，显示用户详细信息
-- 包括用户 ID、邮箱、注册时间等
+## 🔧 使用方法
 
-### API 端点
-- `/api/chat` - AI 聊天 API（流式响应）
-- `/api/me` - 获取当前用户信息
+### 1. 邮箱登录
+- 输入邮箱地址
+- 收取登录链接（检查垃圾邮件）
+- 点击链接自动登录
 
-### 中间件保护
-- `/chat/*` - 需要登录（AI 聊天）
-- `/dashboard/*` - 需要登录（用户中心）
-- `/api/chat/*` - 需要登录（聊天 API）
-- `/api/me/*` - 需要登录（用户 API）
-- 其他路由 - 公开访问
+### 2. AI 聊天
+- 登录后访问聊天页面
+- 输入问题，享受流式 AI 回复
+- 支持上下文对话记忆
 
-## 常见问题
+### 3. 用户中心
+- 查看个人信息
+- 管理登录状态
 
-### Q: 遇到 `clerk.shared.lcl.dev` 连接错误？
+## 🌟 技术亮点
 
-**方案 1**：清除浏览器缓存和 Cookie
+### 流式响应
+```javascript
+// OpenAI 流式输出
+const completion = await openai.chat.completions.create({
+  model: "gpt-3.5-turbo",
+  messages: messages,
+  stream: true
+});
+```
 
-**方案 2**：使用其他浏览器（Chrome/Firefox/Safari）
+### 无密码认证
+```javascript
+// Supabase Magic Link
+await supabase.auth.signInWithOtp({
+  email: userEmail,
+  options: { emailRedirectTo: window.location.origin }
+});
+```
 
-**方案 3**：添加 hosts 记录（最后手段）
+## 🚀 部署
+
+### Vercel（推荐）
+
 ```bash
-# Mac/Linux
-sudo echo "127.0.0.1 clerk.shared.lcl.dev" >> /etc/hosts
+npm install -g vercel
+vercel
 ```
 
-### Q: 如何切换端口？
+### 其他平台
+- Netlify
+- Railway
+- 自托管
 
-```bash
-PORT=3002 npm run dev
-```
+## 💰 成本估算
 
-记得在 Clerk Dashboard 添加新端口到 Allowed Origins 和 Redirect URLs。
+- **Supabase**: 免费 50,000 用户/月
+- **OpenAI**: 按使用量计费
+- **Vercel**: 免费部署
 
-### Q: 如何添加更多认证方式？
+## 📄 许可证
 
-在 Clerk Dashboard 的 **User & Authentication** 中开启其他提供商（Google、GitHub 等）。
-
-### Q: 如何自定义登录界面？
-
-当前使用 `SignInButton` 的 modal 模式。如需自定义页面，可以：
-1. 创建 `/sign-in/[[...sign-in]]/page.js`
-2. 使用 `<SignIn />` 组件
-3. 更新环境变量添加 `NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in`
-
-## 核心代码
-
-### 中间件保护示例
-```javascript
-// middleware.js
-const isProtectedRoute = createRouteMatcher([
-  "/dashboard(.*)",
-  "/chat(.*)",
-  "/api/me(.*)",
-  "/api/chat(.*)"
-]);
-```
-
-### 获取用户信息
-```javascript
-// 服务端组件
-import { auth, currentUser } from "@clerk/nextjs/server";
-const { userId } = await auth();
-const user = await currentUser();
-```
-
-### 客户端组件
-```javascript
-// 客户端组件
-import { useUser } from "@clerk/nextjs";
-const { user } = useUser();
-```
-
-## 生产部署
-
-1. 在 Clerk Dashboard 创建生产应用
-2. 使用生产密钥（`pk_live_` 和 `sk_live_`）
-3. 添加生产域名到 Allowed Origins 和 Redirect URLs
-4. 部署到 Vercel/Netlify 等平台
-
-## 许可证
-
-MIT
+MIT License
