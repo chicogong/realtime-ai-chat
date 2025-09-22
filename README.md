@@ -1,12 +1,12 @@
 # AI 同声传译系统
 
-基于 Next.js、Supabase 认证的 AI 同声传译应用。
+基于 Next.js、Clerk 认证的 AI 同声传译应用。
 
 ## ✨ 特点
 
 - 🎤 **AI 同声传译** - 实时语音识别和翻译
-- 📧 **邮箱登录** - 无密码，发送登录链接
-- 🔒 **安全认证** - Supabase 身份验证
+- 🔑 **多种登录** - 支持邮箱、Google、GitHub、微信等
+- 🔒 **安全认证** - Clerk 统一身份验证
 - 📱 **响应式设计** - 适配所有设备
 - 🚀 **极简实现** - 仅 3 个文件
 
@@ -14,9 +14,11 @@
 
 ```
 ├── app/
-│   ├── layout.js           # 认证 + 布局
+│   ├── layout.js           # Clerk 认证 + 布局
 │   ├── page.js            # 首页登录
 │   └── interpreter/page.js # 同声传译界面
+├── public/
+│   └── interpreter.html    # 传译界面HTML
 ├── .env.local             # 环境配置
 └── package.json           # 依赖配置
 ```
@@ -37,12 +39,16 @@ npm run dev
 创建 `.env.local`：
 
 ```env
-# Supabase 配置
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+# Clerk 配置
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_your-publishable-key
+CLERK_SECRET_KEY=sk_test_your-secret-key
+
+# 可选配置
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/interpreter
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/interpreter
 ```
 
-获取方式：访问 [supabase.com](https://supabase.com) 免费注册
+获取方式：访问 [clerk.com](https://clerk.com) 免费注册
 
 ### 3. 启动应用
 

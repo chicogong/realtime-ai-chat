@@ -1,23 +1,10 @@
 "use client";
-import { useState } from "react";
-import { useAuth } from "./layout";
+import { SignIn, SignedIn, SignedOut, UserButton, useUser } from '@clerk/nextjs';
 
 export default function Home() {
-  const { user, loading, signInWithEmail, signOut } = useAuth();
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const { isLoaded, user } = useUser();
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    if (!email || isLoading) return;
-    setIsLoading(true);
-    const { error } = await signInWithEmail(email);
-    setIsLoading(false);
-    if (!error) setSent(true);
-  };
-
-  if (loading) {
+  if (!isLoaded) {
     return (
       <div style={{
         display: 'flex',
@@ -68,186 +55,68 @@ export default function Home() {
           </p>
         </div>
 
-        {!user ? (
-          sent ? (
-            <div style={{ textAlign: 'center' }}>
-              <div style={{
-                background: '#f0fdf4',
-                border: '1px solid #bbf7d0',
-                borderRadius: 12,
-                padding: 20,
-                marginBottom: 20
-              }}>
-                <div style={{ fontSize: 32, marginBottom: 12 }}>📧</div>
-                <p style={{
-                  color: '#065f46',
-                  fontSize: 16,
-                  fontWeight: 500,
-                  margin: 0,
-                  marginBottom: 8
-                }}>
-                  邮件已发送！
-                </p>
-                <p style={{
-                  color: '#047857',
-                  fontSize: 14,
-                  margin: 0,
-                  wordBreak: 'break-all'
-                }}>
-                  {email}
-                </p>
-                <p style={{
-                  color: '#6b7280',
-                  fontSize: 13,
-                  marginTop: 12,
-                  margin: 0
-                }}>
-                  请查收邮件并点击链接登录
-                </p>
-              </div>
-              <button
-                onClick={() => { setSent(false); setEmail(""); }}
-                style={{
-                  width: '100%',
-                  padding: '12px 20px',
-                  background: 'white',
-                  color: '#667eea',
-                  border: '2px solid #667eea',
-                  borderRadius: 12,
-                  fontSize: 15,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-                onMouseOver={(e) => {
-                  e.target.style.background = '#f7f7ff';
-                }}
-                onMouseOut={(e) => {
-                  e.target.style.background = 'white';
-                }}
-              >
-                重新发送
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleLogin}>
-              <div style={{ marginBottom: 20 }}>
-                <label style={{
-                  display: 'block',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: '#4a5568',
-                  marginBottom: 8
-                }}>
-                  邮箱地址
-                </label>
-                <input
-                  type="email"
-                  placeholder="请输入您的邮箱"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading}
-                  style={{
-                    width: '100%',
-                    padding: '12px 16px',
-                    fontSize: 15,
-                    border: '2px solid #e2e8f0',
-                    borderRadius: 12,
-                    outline: 'none',
-                    transition: 'border-color 0.2s',
-                    boxSizing: 'border-box'
-                  }}
-                  onFocus={(e) => {
-                    e.target.style.borderColor = '#667eea';
-                  }}
-                  onBlur={(e) => {
-                    e.target.style.borderColor = '#e2e8f0';
-                  }}
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={isLoading}
-                style={{
-                  width: '100%',
-                  padding: '14px 20px',
-                  background: isLoading ? '#9ca3af' : '#667eea',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: 12,
-                  fontSize: 16,
-                  fontWeight: 600,
-                  cursor: isLoading ? 'not-allowed' : 'pointer',
-                  transition: 'all 0.2s',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8
-                }}
-                onMouseOver={(e) => {
-                  if (!isLoading) e.target.style.background = '#5a67d8';
-                }}
-                onMouseOut={(e) => {
-                  if (!isLoading) e.target.style.background = '#667eea';
-                }}
-              >
-                {isLoading ? (
-                  <>
-                    <span style={{
-                      display: 'inline-block',
-                      width: 16,
-                      height: 16,
-                      border: '2px solid #ffffff30',
-                      borderTopColor: 'white',
-                      borderRadius: '50%',
-                      animation: 'spin 0.6s linear infinite'
-                    }}></span>
-                    发送中...
-                  </>
-                ) : (
-                  <>📧 发送登录链接</>
-                )}
-              </button>
-              <p style={{
-                textAlign: 'center',
-                color: '#718096',
-                fontSize: 13,
-                marginTop: 20,
-                lineHeight: 1.5
-              }}>
-                无需密码，我们将发送一个安全的<br/>
-                登录链接到您的邮箱
-              </p>
-            </form>
-          )
-        ) : (
+        <SignedOut>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center'
+          }}>
+            <SignIn
+              routing="hash"
+              appearance={{
+                elements: {
+                  rootBox: {
+                    width: '100%'
+                  },
+                  card: {
+                    border: 'none',
+                    boxShadow: 'none',
+                    width: '100%'
+                  }
+                }
+              }}
+            />
+          </div>
+        </SignedOut>
+
+        <SignedIn>
           <div>
             <div style={{
               background: '#f7fafc',
               borderRadius: 12,
               padding: 20,
               marginBottom: 20,
-              textAlign: 'center'
+              textAlign: 'center',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between'
             }}>
-              <div style={{ fontSize: 32, marginBottom: 8 }}>👋</div>
-              <p style={{
-                color: '#2d3748',
-                fontSize: 16,
-                margin: 0,
-                fontWeight: 500
-              }}>
-                欢迎回来
-              </p>
-              <p style={{
-                color: '#667eea',
-                fontSize: 14,
-                margin: 0,
-                marginTop: 4,
-                wordBreak: 'break-all'
-              }}>
-                {user.email}
-              </p>
+              <div>
+                <div style={{ fontSize: 32, marginBottom: 8 }}>👋</div>
+                <p style={{
+                  color: '#2d3748',
+                  fontSize: 16,
+                  margin: 0,
+                  fontWeight: 500
+                }}>
+                  欢迎回来
+                </p>
+                <p style={{
+                  color: '#667eea',
+                  fontSize: 14,
+                  margin: 0,
+                  marginTop: 4,
+                  wordBreak: 'break-all'
+                }}>
+                  {user?.primaryEmailAddress?.emailAddress || user?.firstName}
+                </p>
+              </div>
+              <UserButton
+                appearance={{
+                  elements: {
+                    avatarBox: "w-10 h-10"
+                  }
+                }}
+              />
             </div>
 
             <a href="/interpreter" style={{
@@ -274,38 +143,8 @@ export default function Home() {
               <span>🎤</span>
               <span>进入同声传译</span>
             </a>
-
-            <button
-              onClick={signOut}
-              style={{
-                width: '100%',
-                padding: '12px 20px',
-                background: 'white',
-                color: '#667eea',
-                border: '2px solid #667eea',
-                borderRadius: 12,
-                fontSize: 15,
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s'
-              }}
-              onMouseOver={(e) => {
-                e.target.style.background = '#f7f7ff';
-              }}
-              onMouseOut={(e) => {
-                e.target.style.background = 'white';
-              }}
-            >
-              退出登录
-            </button>
           </div>
-        )}
-
-        <style jsx>{`
-          @keyframes spin {
-            to { transform: rotate(360deg); }
-          }
-        `}</style>
+        </SignedIn>
       </div>
     </div>
   );
